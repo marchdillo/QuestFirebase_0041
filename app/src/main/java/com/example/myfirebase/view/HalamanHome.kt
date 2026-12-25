@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Phone
@@ -44,13 +44,15 @@ import com.example.myfirebase.viewmodel.StatusUiSiswa
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    //edit 1.1 : tambahkan parameter navigateToItemEntry
     navigateToItemEntry: () -> Unit,
+    //edit 2.4 : tambahkan parameter navigateToItemUpdate
     navigateToItemUpdate:(Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel (factory = PenyediaViewModel.Factory)
+    viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold (
+    Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             SiswaTopAppBar(
@@ -60,7 +62,7 @@ fun HomeScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton (
+            FloatingActionButton(
                 //edit 1.2 : event onClick
                 onClick = navigateToItemEntry,
                 shape = MaterialTheme.shapes.medium,
@@ -83,19 +85,22 @@ fun HomeScreen(
         )
     }
 }
+
 @Composable
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
+    //edit 2.3 tambahkan parameter onSiswaClick
     onSiswaClick: (Int) -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    Column (
+    Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
     ){
         when(statusUiSiswa){
             is StatusUiSiswa.Loading -> LoadingScreen()
+            //edit 2.5 : tambahkan event onSiswaClick
             is StatusUiSiswa.Success -> DaftarSiswa(itemSiswa = statusUiSiswa.siswa ,
                 onSiswaClick = {onSiswaClick(it.id.toInt())} )
             is StatusUiSiswa.Error -> ErrorScreen(
@@ -105,6 +110,7 @@ fun HomeBody(
         }
     }
 }
+
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
     Image(
@@ -122,24 +128,27 @@ fun ErrorScreen(retryAction: () -> Unit, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text = stringResource(R.string.gagal), modifier = Modifier.padding(16.dp))
-        Button (onClick = retryAction) {
+        Button(onClick = retryAction) {
             Text(stringResource(R.string.retry))
         }
     }
 }
+
 @Composable
 fun DaftarSiswa(
     itemSiswa : List<Siswa>,
+    //edit 2.1 : tambahkab parameter onSiswaClick
     onSiswaClick: (Siswa) -> Unit,
     modifier: Modifier=Modifier
 ){
-    LazyColumn (modifier = Modifier){
+    LazyColumn(modifier = Modifier){
         items(items = itemSiswa, key = {it.id}){
-                person ->
+            person ->
             ItemSiswa(
                 siswa = person,
                 modifier = Modifier
                     .padding(dimensionResource(id = R.dimen.padding_small))
+                    //edit 2.2 jadikan itemsiswa menjadi clickable()
                     .clickable { onSiswaClick(person) }
             )
         }
@@ -151,7 +160,7 @@ fun ItemSiswa(
     siswa: Siswa,
     modifier: Modifier = Modifier
 ) {
-    Card (
+    Card(
         modifier = modifier,
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -160,7 +169,7 @@ fun ItemSiswa(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(
                 id = R.dimen.padding_small))
         ) {
-            Row (
+            Row(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
